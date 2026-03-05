@@ -3,152 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>全螢幕高對比復活蛋 (手機完美版)</title>
+    <title>全螢幕高對比復活蛋 (廣東話優先版)</title>
     <style>
-        body {
-            background-color: #222222; 
-            font-family: 'Arial', sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between; 
-            margin: 0;
-            padding: 3vh 0 5vh 0; 
-            height: 100dvh; 
-            box-sizing: border-box;
-            overflow: hidden;
-            user-select: none; 
-            -webkit-user-select: none;
-            /* 解鎖 iOS 按下時的視覺特效 */
-            -webkit-tap-highlight-color: transparent; 
-        }
-
-        .egg-wrapper {
-            flex-grow: 1;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            width: 100%;
-        }
-
-        /* 外層容器：負責形狀、邊框和陰影 */
-        .egg-container {
-            position: relative;
-            width: 88vw; 
-            max-width: 500px; 
-            aspect-ratio: 3 / 4.2; 
-            max-height: 75vh; 
-            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-            border: 8px solid #FFFFFF; 
-            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.9);
-            cursor: pointer;
-            transition: transform 0.2s ease, background-color 0.5s ease;
-        }
-
-        .egg-container:active {
-            transform: scale(1.02);
-        }
-
-        /* 內層容器：專門負責完美裁切 (解決手機圖案溢出邊緣的問題) */
-        .egg-inner {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            border-radius: inherit;
-            overflow: hidden;
-            /* iOS Safari 專用的強力裁切遮罩 */
-            -webkit-mask-image: -webkit-radial-gradient(white, black);
-            transform: translateZ(0);
-        }
-
-        .highlight {
-            position: absolute;
-            top: 5%;
-            right: 10%;
-            width: 15%;
-            height: 25%;
-            background: linear-gradient(to bottom, rgba(255,255,255,0.3), transparent);
-            border-radius: 50%;
-            transform: rotate(35deg);
-            pointer-events: none;
-            filter: blur(8px);
-            z-index: 10;
-        }
-
-        /* 共通設定：擴大點擊範圍 */
-        .visual-element {
-            position: absolute;
-            width: 100%;
-            display: flex;
-            justify-content: space-evenly;
-            align-items: center;
-            cursor: pointer;
-            transition: filter 0.1s ease, transform 0.1s ease;
-            z-index: 2;
-            /* 加大上下 padding，讓學生的手指更容易按中目標 */
-            padding: 25px 0; 
-            transform-origin: center;
-        }
-
-        .visual-element:active {
-            transform: scale(1.1);
-            filter: brightness(1.8) contrast(1.5); 
-        }
-
-        /* --- 8款元素專屬樣式 --- */
+        body { background-color: #222222; font-family: 'Arial', sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: space-between; margin: 0; padding: 3vh 0 5vh 0; height: 100dvh; box-sizing: border-box; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+        .egg-wrapper { flex-grow: 1; display: flex; justify-content: center; align-items: center; width: 100%; }
+        .egg-container { position: relative; width: 88vw; max-width: 500px; aspect-ratio: 3 / 4.2; max-height: 75vh; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; border: 8px solid #FFFFFF; box-shadow: 0 15px 50px rgba(0, 0, 0, 0.9); cursor: pointer; transition: transform 0.2s ease, background-color 0.5s ease; }
+        .egg-container:active { transform: scale(1.02); }
+        .egg-inner { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: inherit; overflow: hidden; -webkit-mask-image: -webkit-radial-gradient(white, black); transform: translateZ(0); }
+        .highlight { position: absolute; top: 5%; right: 10%; width: 15%; height: 25%; background: linear-gradient(to bottom, rgba(255,255,255,0.3), transparent); border-radius: 50%; transform: rotate(35deg); pointer-events: none; filter: blur(8px); z-index: 10; }
+        .visual-element { position: absolute; width: 100%; display: flex; justify-content: space-evenly; align-items: center; cursor: pointer; transition: filter 0.1s ease, transform 0.1s ease; z-index: 2; padding: 25px 0; transform-origin: center; }
+        .visual-element:active { transform: scale(1.1); filter: brightness(1.8) contrast(1.5); }
         .line-solid { height: 18px; border-radius: 10px; }
-        .line-double {
-            height: 25px;
-            border-top: 8px solid;
-            border-bottom: 8px solid;
-            background: transparent !important;
-        }
+        .line-double { height: 25px; border-top: 8px solid; border-bottom: 8px solid; background: transparent !important; }
         .line-dashed { height: 0; border-bottom: 18px dashed; }
         .line-dotted { height: 0; border-bottom: 18px dotted; }
-        .line-curve {
-            height: 90px; width: 130%; left: -15%;
-            border-radius: 50%; border-top: 20px solid;
-            background: transparent !important;
-        }
+        .line-curve { height: 90px; width: 130%; left: -15%; border-radius: 50%; border-top: 20px solid; background: transparent !important; }
         .dot-item { width: 40px; height: 40px; border-radius: 50%; }
         .square-item { width: 36px; height: 36px; border-radius: 4px; }
-        .triangle-item {
-            width: 42px; height: 42px;
-            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
-        }
-
-        .controls {
-            width: 100%;
-            display: flex;
-            justify-content: center;
-            padding-bottom: 20px;
-        }
-
-        button {
-            font-size: 32px; 
-            font-weight: bold;
-            padding: 18px 50px; 
-            border-radius: 50px;
-            border: none; cursor: pointer;
-            background: #FFEA00; color: #000000;
-            box-shadow: 0 5px 20px rgba(255, 234, 0, 0.4);
-            transition: transform 0.1s;
-            width: 85vw; 
-            max-width: 400px;
-        }
-        
+        .triangle-item { width: 42px; height: 42px; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); }
+        .controls { width: 100%; display: flex; justify-content: center; padding-bottom: 20px; }
+        button { font-size: 32px; font-weight: bold; padding: 18px 50px; border-radius: 50px; border: none; cursor: pointer; background: #FFEA00; color: #000000; box-shadow: 0 5px 20px rgba(255, 234, 0, 0.4); transition: transform 0.1s; width: 85vw; max-width: 400px; }
         button:active { transform: translateY(5px); }
-
-        #start-overlay {
-            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: rgba(0,0,0,0.95);
-            display: flex; justify-content: center; align-items: center;
-            z-index: 1000;
-        }
-
-        #start-btn {
-            font-size: 50px; padding: 30px 60px; background: #39FF14; color: black;
-            width: auto;
-        }
+        #start-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.95); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        #start-btn { font-size: 50px; padding: 30px 60px; background: #39FF14; color: black; width: auto; }
     </style>
 </head>
 <body ontouchstart="">
@@ -161,7 +38,7 @@
         <div class="egg-container" id="egg" onclick="handleBaseClick()">
             <div class="egg-inner" id="egg-inner">
                 <div class="highlight"></div>
-                </div>
+            </div>
         </div>
     </div>
 
@@ -174,30 +51,27 @@
         let voices = [];
         let currentBaseColorName = "";
 
-        // 確保語音庫順利載入
-        function loadVoices() {
-            voices = synth.getVoices();
-        }
+        function loadVoices() { voices = synth.getVoices(); }
         loadVoices();
         if (speechSynthesis.onvoiceschanged !== undefined) {
             speechSynthesis.onvoiceschanged = loadVoices;
         }
 
         function speak(text) {
-            // 手機上如果有卡住的語音，先取消
-            if (synth.speaking) {
-                synth.cancel();
-            }
+            if (synth.speaking) { synth.cancel(); }
             const utterThis = new SpeechSynthesisUtterance(text);
             
-            // 更寬鬆的語言配對，確保手機一定能找到中文語音
             if (voices.length > 0) {
-                const zhVoice = voices.find(voice => voice.lang.includes('zh-HK')) || 
-                                voices.find(voice => voice.lang.includes('zh-TW')) || 
-                                voices.find(voice => voice.lang.includes('zh-CN')) ||
-                                voices.find(voice => voice.lang.includes('zh'));
-                if (zhVoice) {
-                    utterThis.voice = zhVoice;
+                // 極度優先尋找廣東話/香港語音
+                const hkVoice = voices.find(voice => voice.lang === 'zh-HK' || voice.lang === 'zh_HK' || voice.name.includes('HK') || voice.name.includes('Hong Kong') || voice.name.includes('Cantonese'));
+                
+                // 如果真的沒有廣東話，才退而求其次用其他中文
+                const fallbackVoice = voices.find(voice => voice.lang.includes('zh'));
+
+                if (hkVoice) {
+                    utterThis.voice = hkVoice;
+                } else if (fallbackVoice) {
+                    utterThis.voice = fallbackVoice;
                 }
             }
             
@@ -208,55 +82,41 @@
 
         function startGame() {
             document.getElementById('start-overlay').style.display = 'none';
-            // 手機必須在第一次點擊時發聲，以解鎖語音權限
             speak("請按蛋上的圖案。");
             generateNewEgg();
         }
 
         const colors = [
-            { hex: '#FF0055', name: '桃紅色' },
-            { hex: '#00FFFF', name: '青藍色' },
-            { hex: '#39FF14', name: '螢光綠' },
-            { hex: '#FFEA00', name: '鮮黃色' },
-            { hex: '#FF00FF', name: '洋紅色' },
-            { hex: '#FFFFFF', name: '白色' }
+            { hex: '#FF0055', name: '桃紅色' }, { hex: '#00FFFF', name: '青藍色' },
+            { hex: '#39FF14', name: '螢光綠' }, { hex: '#FFEA00', name: '鮮黃色' },
+            { hex: '#FF00FF', name: '洋紅色' }, { hex: '#FFFFFF', name: '白色' }
         ];
 
         const baseColors = [
-            { hex: '#000000', name: '黑色' },
-            { hex: '#111111', name: '深灰色' },
-            { hex: '#0A0015', name: '深紫色' },
-            { hex: '#001122', name: '深藍色' },
+            { hex: '#000000', name: '黑色' }, { hex: '#111111', name: '深灰色' },
+            { hex: '#0A0015', name: '深紫色' }, { hex: '#001122', name: '深藍色' },
             { hex: '#1A0500', name: '深啡色' }
         ];
 
-        function getRandomColor(array) {
-            return array[Math.floor(Math.random() * array.length)];
-        }
+        function getRandomColor(array) { return array[Math.floor(Math.random() * array.length)]; }
 
         function handleElementClick(event, colorName, elementName, desc) {
-            event.stopPropagation(); // 防止點擊圖案時觸發底色的語音
+            event.stopPropagation(); 
             speak(`${colorName}的${elementName}。${desc}`);
         }
 
-        function handleBaseClick() {
-            speak(`${currentBaseColorName}的大形狀。平平滑滑的。`);
-        }
+        function handleBaseClick() { speak(`${currentBaseColorName}的大形狀。平平滑滑的。`); }
 
         function generateNewEgg() {
             const eggContainer = document.getElementById('egg');
             const eggInner = document.getElementById('egg-inner');
-            
-            // 清除舊圖案
             const elements = eggInner.querySelectorAll('.visual-element');
             elements.forEach(el => el.remove());
 
-            // 設定底色
             const baseColor = getRandomColor(baseColors);
             eggContainer.style.backgroundColor = baseColor.hex;
             currentBaseColorName = baseColor.name;
 
-            // 調整圖層位置，預留邊緣空間
             const positions = ['8%', '24%', '40%', '56%', '72%', '86%'];
 
             positions.forEach(topPos => {
@@ -274,102 +134,58 @@
             });
         }
 
-        // --- 8 款圖案生成 (改為加入到 eggInner) ---
-
         function createSolidLine(colorData, topPos, parent) {
-            const el = document.createElement('div');
-            el.className = 'visual-element line-solid';
-            el.style.backgroundColor = colorData.hex;
-            el.style.boxShadow = `0 0 15px ${colorData.hex}`;
-            el.style.top = topPos;
-            el.onclick = (e) => handleElementClick(e, colorData.name, '直線', '長長直直的');
-            parent.appendChild(el);
+            const el = document.createElement('div'); el.className = 'visual-element line-solid';
+            el.style.backgroundColor = colorData.hex; el.style.boxShadow = `0 0 15px ${colorData.hex}`; el.style.top = topPos;
+            el.onclick = (e) => handleElementClick(e, colorData.name, '直線', '長長直直的'); parent.appendChild(el);
         }
-
         function createDoubleLine(colorData, topPos, parent) {
-            const el = document.createElement('div');
-            el.className = 'visual-element line-double';
-            el.style.borderColor = colorData.hex;
-            el.style.filter = `drop-shadow(0 0 10px ${colorData.hex})`;
-            el.style.top = topPos;
-            el.onclick = (e) => handleElementClick(e, colorData.name, '雙直線', '兩條平行的線');
-            parent.appendChild(el);
+            const el = document.createElement('div'); el.className = 'visual-element line-double';
+            el.style.borderColor = colorData.hex; el.style.filter = `drop-shadow(0 0 10px ${colorData.hex})`; el.style.top = topPos;
+            el.onclick = (e) => handleElementClick(e, colorData.name, '雙直線', '兩條平行的線'); parent.appendChild(el);
         }
-
         function createDashedLine(colorData, topPos, parent) {
-            const el = document.createElement('div');
-            el.className = 'visual-element line-dashed';
-            el.style.borderColor = colorData.hex;
-            el.style.filter = `drop-shadow(0 0 10px ${colorData.hex})`;
-            el.style.top = topPos;
-            el.onclick = (e) => handleElementClick(e, colorData.name, '破折線', '一節一節的');
-            parent.appendChild(el);
+            const el = document.createElement('div'); el.className = 'visual-element line-dashed';
+            el.style.borderColor = colorData.hex; el.style.filter = `drop-shadow(0 0 10px ${colorData.hex})`; el.style.top = topPos;
+            el.onclick = (e) => handleElementClick(e, colorData.name, '破折線', '一節一節的'); parent.appendChild(el);
         }
-
         function createDottedLine(colorData, topPos, parent) {
-            const el = document.createElement('div');
-            el.className = 'visual-element line-dotted';
-            el.style.borderColor = colorData.hex;
-            el.style.filter = `drop-shadow(0 0 10px ${colorData.hex})`;
-            el.style.top = topPos;
-            el.onclick = (e) => handleElementClick(e, colorData.name, '點線', '一小點一小點的');
-            parent.appendChild(el);
+            const el = document.createElement('div'); el.className = 'visual-element line-dotted';
+            el.style.borderColor = colorData.hex; el.style.filter = `drop-shadow(0 0 10px ${colorData.hex})`; el.style.top = topPos;
+            el.onclick = (e) => handleElementClick(e, colorData.name, '點線', '一小點一小點的'); parent.appendChild(el);
         }
-
         function createCurveLine(colorData, topPos, parent) {
-            const el = document.createElement('div');
-            el.className = 'visual-element line-curve';
-            el.style.borderColor = colorData.hex;
-            el.style.filter = `drop-shadow(0 0 12px ${colorData.hex})`;
-            el.style.top = topPos;
-            el.onclick = (e) => handleElementClick(e, colorData.name, '曲線', '彎彎曲曲的');
-            parent.appendChild(el);
+            const el = document.createElement('div'); el.className = 'visual-element line-curve';
+            el.style.borderColor = colorData.hex; el.style.filter = `drop-shadow(0 0 12px ${colorData.hex})`; el.style.top = topPos;
+            el.onclick = (e) => handleElementClick(e, colorData.name, '曲線', '彎彎曲曲的'); parent.appendChild(el);
         }
-
         function createDotRow(colorData, topPos, parent) {
-            const row = document.createElement('div');
-            row.className = 'visual-element';
-            row.style.top = topPos;
+            const row = document.createElement('div'); row.className = 'visual-element'; row.style.top = topPos;
             row.onclick = (e) => handleElementClick(e, colorData.name, '圓點', '一粒一粒的');
             const numDots = Math.floor(Math.random() * 3) + 4;
             for(let i=0; i<numDots; i++) {
-                const dot = document.createElement('div');
-                dot.className = 'dot-item';
-                dot.style.backgroundColor = colorData.hex;
-                dot.style.boxShadow = `0 0 15px ${colorData.hex}`;
-                row.appendChild(dot);
+                const dot = document.createElement('div'); dot.className = 'dot-item';
+                dot.style.backgroundColor = colorData.hex; dot.style.boxShadow = `0 0 15px ${colorData.hex}`; row.appendChild(dot);
             }
             parent.appendChild(row);
         }
-
         function createSquareRow(colorData, topPos, parent) {
-            const row = document.createElement('div');
-            row.className = 'visual-element';
-            row.style.top = topPos;
+            const row = document.createElement('div'); row.className = 'visual-element'; row.style.top = topPos;
             row.onclick = (e) => handleElementClick(e, colorData.name, '正方形', '四四方方的');
             const numShapes = Math.floor(Math.random() * 3) + 4;
             for(let i=0; i<numShapes; i++) {
-                const shape = document.createElement('div');
-                shape.className = 'square-item';
-                shape.style.backgroundColor = colorData.hex;
-                shape.style.boxShadow = `0 0 15px ${colorData.hex}`;
-                row.appendChild(shape);
+                const shape = document.createElement('div'); shape.className = 'square-item';
+                shape.style.backgroundColor = colorData.hex; shape.style.boxShadow = `0 0 15px ${colorData.hex}`; row.appendChild(shape);
             }
             parent.appendChild(row);
         }
-
         function createTriangleRow(colorData, topPos, parent) {
-            const row = document.createElement('div');
-            row.className = 'visual-element';
-            row.style.top = topPos;
+            const row = document.createElement('div'); row.className = 'visual-element'; row.style.top = topPos;
             row.onclick = (e) => handleElementClick(e, colorData.name, '三角形', '有三個角的');
             const numShapes = Math.floor(Math.random() * 3) + 4;
             for(let i=0; i<numShapes; i++) {
-                const shape = document.createElement('div');
-                shape.className = 'triangle-item';
-                shape.style.backgroundColor = colorData.hex;
-                shape.style.filter = `drop-shadow(0 0 10px ${colorData.hex})`; 
-                row.appendChild(shape);
+                const shape = document.createElement('div'); shape.className = 'triangle-item';
+                shape.style.backgroundColor = colorData.hex; shape.style.filter = `drop-shadow(0 0 10px ${colorData.hex})`; row.appendChild(shape);
             }
             parent.appendChild(row);
         }
