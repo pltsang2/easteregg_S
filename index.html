@@ -3,27 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>全螢幕高對比復活蛋</title>
+    <title>全螢幕高對比復活蛋 (手機完美版)</title>
     <style>
-        /* 應用程式級別的基礎設定 */
         body {
             background-color: #222222; 
             font-family: 'Arial', sans-serif;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: space-between; /* 將蛋推向中間，按鈕推向底部 */
+            justify-content: space-between; 
             margin: 0;
-            padding: 3vh 0 5vh 0; /* 頂部與底部的留白 */
-            height: 100dvh; /* 使用 dvh 確保在手機瀏覽器不會被網址列遮擋 */
+            padding: 3vh 0 5vh 0; 
+            height: 100dvh; 
             box-sizing: border-box;
             overflow: hidden;
-            /* 阻止長按選取文字或圖片，提升 App 操作感 */
             user-select: none; 
             -webkit-user-select: none;
+            /* 解鎖 iOS 按下時的視覺特效 */
+            -webkit-tap-highlight-color: transparent; 
         }
 
-        /* 復活蛋的中央對齊容器 */
         .egg-wrapper {
             flex-grow: 1;
             display: flex;
@@ -32,17 +31,16 @@
             width: 100%;
         }
 
-        /* 最大化且保持比例的復活蛋 */
+        /* 外層容器：負責形狀、邊框和陰影 */
         .egg-container {
             position: relative;
-            width: 88vw; /* 寬度佔滿螢幕 88% */
-            max-width: 500px; /* 在平板或電腦上的最大限制 */
-            aspect-ratio: 3 / 4.2; /* 鎖定完美的復活蛋比例 */
-            max-height: 75vh; /* 高度不超過畫面的 75%，預留空間給按鈕 */
+            width: 88vw; 
+            max-width: 500px; 
+            aspect-ratio: 3 / 4.2; 
+            max-height: 75vh; 
             border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
             border: 8px solid #FFFFFF; 
             box-shadow: 0 15px 50px rgba(0, 0, 0, 0.9);
-            overflow: hidden;
             cursor: pointer;
             transition: transform 0.2s ease, background-color 0.5s ease;
         }
@@ -51,7 +49,17 @@
             transform: scale(1.02);
         }
 
-        /* 響應式反光層（改用百分比定位） */
+        /* 內層容器：專門負責完美裁切 (解決手機圖案溢出邊緣的問題) */
+        .egg-inner {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            border-radius: inherit;
+            overflow: hidden;
+            /* iOS Safari 專用的強力裁切遮罩 */
+            -webkit-mask-image: -webkit-radial-gradient(white, black);
+            transform: translateZ(0);
+        }
+
         .highlight {
             position: absolute;
             top: 5%;
@@ -66,7 +74,7 @@
             z-index: 10;
         }
 
-        /* 共通設定 */
+        /* 共通設定：擴大點擊範圍 */
         .visual-element {
             position: absolute;
             width: 100%;
@@ -76,7 +84,9 @@
             cursor: pointer;
             transition: filter 0.1s ease, transform 0.1s ease;
             z-index: 2;
-            padding: 12px 0; /* 增加點擊觸控範圍，對 SEN 學生更友善 */
+            /* 加大上下 padding，讓學生的手指更容易按中目標 */
+            padding: 25px 0; 
+            transform-origin: center;
         }
 
         .visual-element:active {
@@ -106,7 +116,6 @@
             clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
         }
 
-        /* 控制按鈕區置底 */
         .controls {
             width: 100%;
             display: flex;
@@ -123,13 +132,12 @@
             background: #FFEA00; color: #000000;
             box-shadow: 0 5px 20px rgba(255, 234, 0, 0.4);
             transition: transform 0.1s;
-            width: 85vw; /* 按鈕也稍微變寬，方便觸控 */
+            width: 85vw; 
             max-width: 400px;
         }
         
         button:active { transform: translateY(5px); }
 
-        /* 啟動畫面 */
         #start-overlay {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
             background: rgba(0,0,0,0.95);
@@ -143,7 +151,7 @@
         }
     </style>
 </head>
-<body>
+<body ontouchstart="">
 
     <div id="start-overlay">
         <button id="start-btn" onclick="startGame()">點擊開始</button>
@@ -151,7 +159,9 @@
 
     <div class="egg-wrapper">
         <div class="egg-container" id="egg" onclick="handleBaseClick()">
-            <div class="highlight"></div>
+            <div class="egg-inner" id="egg-inner">
+                <div class="highlight"></div>
+                </div>
         </div>
     </div>
 
@@ -164,15 +174,33 @@
         let voices = [];
         let currentBaseColorName = "";
 
-        synth.onvoiceschanged = () => { voices = synth.getVoices(); };
+        // 確保語音庫順利載入
+        function loadVoices() {
+            voices = synth.getVoices();
+        }
+        loadVoices();
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }
 
         function speak(text) {
-            if (synth.speaking) synth.cancel();
+            // 手機上如果有卡住的語音，先取消
+            if (synth.speaking) {
+                synth.cancel();
+            }
             const utterThis = new SpeechSynthesisUtterance(text);
-            const zhVoice = voices.find(voice => voice.lang.includes('zh-HK')) || 
-                            voices.find(voice => voice.lang.includes('zh-TW')) || 
-                            voices.find(voice => voice.lang.includes('zh'));
-            if (zhVoice) utterThis.voice = zhVoice;
+            
+            // 更寬鬆的語言配對，確保手機一定能找到中文語音
+            if (voices.length > 0) {
+                const zhVoice = voices.find(voice => voice.lang.includes('zh-HK')) || 
+                                voices.find(voice => voice.lang.includes('zh-TW')) || 
+                                voices.find(voice => voice.lang.includes('zh-CN')) ||
+                                voices.find(voice => voice.lang.includes('zh'));
+                if (zhVoice) {
+                    utterThis.voice = zhVoice;
+                }
+            }
+            
             utterThis.rate = 0.85; 
             utterThis.pitch = 1.1; 
             synth.speak(utterThis);
@@ -180,6 +208,7 @@
 
         function startGame() {
             document.getElementById('start-overlay').style.display = 'none';
+            // 手機必須在第一次點擊時發聲，以解鎖語音權限
             speak("請按蛋上的圖案。");
             generateNewEgg();
         }
@@ -206,7 +235,7 @@
         }
 
         function handleElementClick(event, colorName, elementName, desc) {
-            event.stopPropagation(); 
+            event.stopPropagation(); // 防止點擊圖案時觸發底色的語音
             speak(`${colorName}的${elementName}。${desc}`);
         }
 
@@ -215,84 +244,89 @@
         }
 
         function generateNewEgg() {
-            const egg = document.getElementById('egg');
-            const elements = egg.querySelectorAll('.visual-element');
+            const eggContainer = document.getElementById('egg');
+            const eggInner = document.getElementById('egg-inner');
+            
+            // 清除舊圖案
+            const elements = eggInner.querySelectorAll('.visual-element');
             elements.forEach(el => el.remove());
 
+            // 設定底色
             const baseColor = getRandomColor(baseColors);
-            egg.style.backgroundColor = baseColor.hex;
+            eggContainer.style.backgroundColor = baseColor.hex;
             currentBaseColorName = baseColor.name;
 
+            // 調整圖層位置，預留邊緣空間
             const positions = ['8%', '24%', '40%', '56%', '72%', '86%'];
 
             positions.forEach(topPos => {
                 const patternColor = getRandomColor(colors);
                 const patternType = Math.floor(Math.random() * 8);
 
-                if (patternType === 0) createSolidLine(patternColor, topPos);
-                else if (patternType === 1) createDoubleLine(patternColor, topPos);
-                else if (patternType === 2) createDashedLine(patternColor, topPos);
-                else if (patternType === 3) createDottedLine(patternColor, topPos);
-                else if (patternType === 4) createCurveLine(patternColor, topPos);
-                else if (patternType === 5) createDotRow(patternColor, topPos);
-                else if (patternType === 6) createSquareRow(patternColor, topPos);
-                else if (patternType === 7) createTriangleRow(patternColor, topPos);
+                if (patternType === 0) createSolidLine(patternColor, topPos, eggInner);
+                else if (patternType === 1) createDoubleLine(patternColor, topPos, eggInner);
+                else if (patternType === 2) createDashedLine(patternColor, topPos, eggInner);
+                else if (patternType === 3) createDottedLine(patternColor, topPos, eggInner);
+                else if (patternType === 4) createCurveLine(patternColor, topPos, eggInner);
+                else if (patternType === 5) createDotRow(patternColor, topPos, eggInner);
+                else if (patternType === 6) createSquareRow(patternColor, topPos, eggInner);
+                else if (patternType === 7) createTriangleRow(patternColor, topPos, eggInner);
             });
         }
 
-        // --- 8 款圖案的生成邏輯 ---
+        // --- 8 款圖案生成 (改為加入到 eggInner) ---
 
-        function createSolidLine(colorData, topPos) {
+        function createSolidLine(colorData, topPos, parent) {
             const el = document.createElement('div');
             el.className = 'visual-element line-solid';
             el.style.backgroundColor = colorData.hex;
             el.style.boxShadow = `0 0 15px ${colorData.hex}`;
             el.style.top = topPos;
             el.onclick = (e) => handleElementClick(e, colorData.name, '直線', '長長直直的');
-            document.getElementById('egg').appendChild(el);
+            parent.appendChild(el);
         }
 
-        function createDoubleLine(colorData, topPos) {
+        function createDoubleLine(colorData, topPos, parent) {
             const el = document.createElement('div');
             el.className = 'visual-element line-double';
             el.style.borderColor = colorData.hex;
             el.style.filter = `drop-shadow(0 0 10px ${colorData.hex})`;
             el.style.top = topPos;
             el.onclick = (e) => handleElementClick(e, colorData.name, '雙直線', '兩條平行的線');
-            document.getElementById('egg').appendChild(el);
+            parent.appendChild(el);
         }
 
-        function createDashedLine(colorData, topPos) {
+        function createDashedLine(colorData, topPos, parent) {
             const el = document.createElement('div');
             el.className = 'visual-element line-dashed';
             el.style.borderColor = colorData.hex;
             el.style.filter = `drop-shadow(0 0 10px ${colorData.hex})`;
             el.style.top = topPos;
             el.onclick = (e) => handleElementClick(e, colorData.name, '破折線', '一節一節的');
-            document.getElementById('egg').appendChild(el);
+            parent.appendChild(el);
         }
 
-        function createDottedLine(colorData, topPos) {
+        function createDottedLine(colorData, topPos, parent) {
             const el = document.createElement('div');
             el.className = 'visual-element line-dotted';
             el.style.borderColor = colorData.hex;
             el.style.filter = `drop-shadow(0 0 10px ${colorData.hex})`;
             el.style.top = topPos;
             el.onclick = (e) => handleElementClick(e, colorData.name, '點線', '一小點一小點的');
-            document.getElementById('egg').appendChild(el);
+            parent.appendChild(el);
         }
 
-        function createCurveLine(colorData, topPos) {
+        function createCurveLine(colorData, topPos, parent) {
             const el = document.createElement('div');
             el.className = 'visual-element line-curve';
             el.style.borderColor = colorData.hex;
             el.style.filter = `drop-shadow(0 0 12px ${colorData.hex})`;
             el.style.top = topPos;
             el.onclick = (e) => handleElementClick(e, colorData.name, '曲線', '彎彎曲曲的');
-            document.getElementById('egg').appendChild(el);
+            parent.appendChild(el);
         }
 
-        function createDotRow(colorData, topPos) {
+        function createDotRow(colorData, topPos, parent) {
             const row = document.createElement('div');
             row.className = 'visual-element';
             row.style.top = topPos;
@@ -305,10 +339,10 @@
                 dot.style.boxShadow = `0 0 15px ${colorData.hex}`;
                 row.appendChild(dot);
             }
-            document.getElementById('egg').appendChild(row);
+            parent.appendChild(row);
         }
 
-        function createSquareRow(colorData, topPos) {
+        function createSquareRow(colorData, topPos, parent) {
             const row = document.createElement('div');
             row.className = 'visual-element';
             row.style.top = topPos;
@@ -321,10 +355,10 @@
                 shape.style.boxShadow = `0 0 15px ${colorData.hex}`;
                 row.appendChild(shape);
             }
-            document.getElementById('egg').appendChild(row);
+            parent.appendChild(row);
         }
 
-        function createTriangleRow(colorData, topPos) {
+        function createTriangleRow(colorData, topPos, parent) {
             const row = document.createElement('div');
             row.className = 'visual-element';
             row.style.top = topPos;
@@ -337,7 +371,7 @@
                 shape.style.filter = `drop-shadow(0 0 10px ${colorData.hex})`; 
                 row.appendChild(shape);
             }
-            document.getElementById('egg').appendChild(row);
+            parent.appendChild(row);
         }
     </script>
 </body>
